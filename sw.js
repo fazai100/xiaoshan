@@ -1,4 +1,4 @@
-// v1.1.1 · 构建 4 d51365711744
+// v1.1.2 · 构建 5 af75d3d5e269
 // Scope is this game only. Never cache a room request, credential, or version response.
 // The app keeps its own immutable chunks, verified against the matching page.
 const cacheName = 'xiaoshan-shell'
