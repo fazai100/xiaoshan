@@ -1,4 +1,4 @@
-// v2.2.0 · 构建 10 c668c1b63beb
+// v2.3.0 · 构建 11 e620758879ba
 // Only the loader that has verified a full release may promote it. Never
 // replace the last working page with a partial or mismatched network release.
 const shell = new URL('./', self.registration.scope).href
@@ -13,7 +13,7 @@ async function previous() {
   }
 }
 // Build 8 introduced complete cached releases. Old tables can still open
-// with a saved client. A v3 table needs at least build 10.
+// with a saved client. The 40-tile board needs build 10 and dishes need 11.
 function savedBuild(response) {
   const n = Number(response?.headers.get('X-XS-Build'))
   return Number.isSafeInteger(n) && n >= 8 ? n : 0
@@ -40,22 +40,31 @@ self.addEventListener('fetch', (event) => {
         const stored = await before
         if (savedBuild(stored) === cached) return stored
       }
+      const wanted = Number(u.searchParams.get('v'))
+      const minimum = wanted >= 11 ? 11 : wanted >= 10 ? 10 : 0
+      const recover = async (response) => {
+        const hit = await before
+        if (hit && savedBuild(hit) >= minimum) return hit
+        if (!minimum && response) return response
+        return new Response(
+          '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>萧山大富翁 · 等网络</title><body style="background:#412846;color:#fff4c2;text-align:center;padding:20vh 7vw;font:17px/1.65 sans-serif"><h2>萧山大富翁</h2><p>这次没能下载游戏。检查网络后重试，房间邀请会保留。</p><button style="padding:12px 34px;background:#ffc554;border-radius:6px;font-size:18px" onclick="location.reload()">重新加载</button></body></html>',
+          {
+            status: 503,
+            headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store' },
+          },
+        )
+      }
       const net = fetch(req)
         .then(async (response) => {
           if (response.ok && (await response.clone().text()).includes('window.xsFiles=')) return response
-          return (await before) || response
+          return recover(response)
         })
-        .catch(async (err) => {
-          const saved = await before
-          if (saved) return saved
-          throw err
-        })
+        .catch(() => recover())
       // Let a healthy network response through even if cache storage is slow or
       // unavailable. A manual update asks for the latest version explicitly.
-      const wanted = Number(u.searchParams.get('v'))
       const grace = u.searchParams.has('v') ? 9000 : 3300
       const fallback = Promise.all([before, new Promise((ok) => setTimeout(ok, grace))]).then(([hit]) =>
-        u.searchParams.has('v') && savedBuild(hit) < (wanted >= 10 ? 10 : 8) ? net : hit || net,
+        u.searchParams.has('v') && savedBuild(hit) < minimum ? net : hit || net,
       )
       return Promise.race([net, fallback])
     })(),
