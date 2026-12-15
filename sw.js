@@ -1,4 +1,4 @@
-// v2.5.0 · 构建 13 d945a3dd2870
+// v2.6.0 · 构建 14 2af8fd3e6322
 // Only the loader that has verified a full release may promote it. Never
 // replace the last working page with a partial or mismatched network release.
 const shell = new URL('./', self.registration.scope).href
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
         if (savedBuild(stored) === cached) return stored
       }
       const wanted = Number(u.searchParams.get('v'))
-      const minimum = wanted >= 11 ? 11 : wanted >= 10 ? 10 : 0
+      const minimum = wanted >= 14 ? 14 : wanted >= 11 ? 11 : wanted >= 10 ? 10 : 0
       const recover = async (response) => {
         const hit = await before
         if (hit && savedBuild(hit) >= minimum) return hit
