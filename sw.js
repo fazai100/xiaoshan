@@ -1,4 +1,4 @@
-// v2.3.0 · 构建 11 e620758879ba
+// v2.4.0 · 构建 12 45d43aa6c817
 // Only the loader that has verified a full release may promote it. Never
 // replace the last working page with a partial or mismatched network release.
 const shell = new URL('./', self.registration.scope).href
